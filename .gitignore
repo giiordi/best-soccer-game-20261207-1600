@@ -1,0 +1,10 @@
+best-soccer-game-20261207-1600-kit/
+kit.tar.gz
+competition.json
+kit-manifest.json
+out/
+tmp/
+*.tar.gz
+CODEX-BRIEF.md
+STATUS.md
+prompt-user.txt
