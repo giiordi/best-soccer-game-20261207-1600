@@ -1,12 +1,13 @@
-// A working best-game-01 entry (Node 22, standard library only): the game is this directory's
-// game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
-// modules, no library and no network request), and the program hands it in. It copies game/ and
-// screenshots/ from beside this file to /output and writes /output/dossier.json, the summary the
-// judge reads, with the vendored make.fun library. A starting point, not a winner: Block Dodger, a
-// plain 2D canvas game where a paddle dodges falling blocks and catches coins, with a title screen,
-// score, lives and levels, game over and restart, flat colours and no sound. Build your own game
-// (any genre, any library you vendor under game/, or none), put your 3 or 4 PNG or JPEG screenshots
-// in screenshots/ (the first by name is the cover) and run it.
+// Neon Harbor Cup (Node 22, standard library only): an original 5v5 canvas night soccer match,
+// Harbor (cyan) against Volt (pink), played under floodlights with a crowd strip, a live
+// scoreboard and clock, and a 90 game-second match that ends with a full-time result. The game
+// itself is this directory's game/ folder, plain static files a desktop browser loads offline
+// (game/index.html, no library and no network request), and this program hands it in. It copies
+// game/ and screenshots/ from beside this file to /output and writes /output/dossier.json, the
+// summary the judge reads, with the vendored make.fun library. Controls: WASD or arrows to move,
+// Shift to sprint (drains stamina), Space to pass, X to shoot, C to switch player; the AI runs
+// teammates and opponents, presses the ball carrier, tackles, dribbles and shoots. Put your 3 or
+// 4 PNG or JPEG screenshots in screenshots/ (the first by name is the cover) and run it.
 //
 // Serve it locally with `node serve.ts`, then open http://localhost:8080.
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
@@ -21,6 +22,23 @@ import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTE
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+
+// Pre-flight: refuse to hand in a broken entry instead of copying it and letting the
+// dossier step fail later. The game page must exist, and screenshots/ must hold 1 to 4
+// PNG or JPEG images (the first by name is the cover).
+const gameIndex = join(here, 'game', 'index.html');
+if (!existsSync(gameIndex) || !lstatSync(gameIndex).isFile()) {
+  console.error('main.ts: game/index.html is missing (the page a browser opens, at game/\'s root)');
+  process.exit(1);
+}
+const shotsDir = join(here, 'screenshots');
+const shots = existsSync(shotsDir)
+  ? readdirSync(shotsDir).filter((name) => /\.(png|jpe?g)$/i.test(name))
+  : [];
+if (shots.length < 1 || shots.length > 4) {
+  console.error(`main.ts: screenshots/ holds ${shots.length} PNG/JPEG image(s), need 1 to 4 (the first by name is the cover)`);
+  process.exit(1);
+}
 
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
